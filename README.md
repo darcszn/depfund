@@ -333,3 +333,7 @@ depfund closes the discovery gap: if every developer could see at a glance which
 ## License
 
 [MIT](LICENSE) — © 2026 [darcszn](https://github.com/darcszn)
+
+## Code of Conduct
+
+See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
