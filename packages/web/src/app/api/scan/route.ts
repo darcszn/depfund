@@ -209,12 +209,14 @@ async function fetchGitHubFunding(repoUrl: string): Promise<FundingLink[]> {
   }
 }
 
+type NpmFundingEntry = string | { type?: string; url: string } | null;
+
 async function fetchNpmFunding(
   name: string
 ): Promise<Partial<FundedDependency>> {
   const data = await fetchJson<{
     description?: string;
-    funding?: { type: string; url: string } | { type: string; url: string }[];
+    funding?: NpmFundingEntry | NpmFundingEntry[];
     repository?: { url?: string } | string;
   }>(`https://registry.npmjs.org/${encodeURIComponent(name)}/latest`);
   if (!data) return {};
@@ -223,7 +225,11 @@ async function fetchNpmFunding(
   if (data.funding) {
     const raw = Array.isArray(data.funding) ? data.funding : [data.funding];
     for (const f of raw) {
-      if (f.url) funding.push({ type: f.type || 'custom', url: f.url });
+      if (typeof f === 'string') {
+        if (f) funding.push({ type: detectFundingType(f), url: f });
+      } else if (f?.url) {
+        funding.push({ type: f.type || 'custom', url: f.url });
+      }
     }
   }
 

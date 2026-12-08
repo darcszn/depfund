@@ -18,11 +18,11 @@ const fetchJson = async <T>(url: string): Promise<T | null> => {
 
 // ─── npm registry ─────────────────────────────────────────────────────────────
 
+type NpmFundingEntry = string | { type?: string; url: string } | null;
+
 interface NpmPackage {
   description?: string;
-  funding?:
-    | { type: string; url: string }
-    | { type: string; url: string }[];
+  funding?: NpmFundingEntry | NpmFundingEntry[];
   repository?: { url?: string } | string;
 }
 
@@ -38,7 +38,11 @@ async function fetchNpmFunding(
   if (data.funding) {
     const raw = Array.isArray(data.funding) ? data.funding : [data.funding];
     for (const f of raw) {
-      if (f.url) funding.push({ type: f.type || 'custom', url: f.url });
+      if (typeof f === 'string') {
+        if (f) funding.push({ type: detectFundingType(f), url: f });
+      } else if (f?.url) {
+        funding.push({ type: f.type || 'custom', url: f.url });
+      }
     }
   }
 
