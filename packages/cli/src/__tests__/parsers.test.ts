@@ -96,6 +96,16 @@ describe('pypi parser', () => {
     expect(deps).toHaveLength(1);
   });
 
+  it('ignores inline comments on pinned and unpinned requirements', () => {
+    const filePath = path.join(tmpDir, 'requirements.txt');
+    fs.writeFileSync(filePath, 'Flask==3.0.0  # web framework\r\nrequests\t# HTTP client');
+
+    expect(parsePypi(filePath)).toEqual([
+      { name: 'flask', version: '3.0.0', ecosystem: 'pypi' },
+      { name: 'requests', version: 'unknown', ecosystem: 'pypi' },
+    ]);
+  });
+
   it('normalizes package names to lowercase with hyphens', () => {
     const content = 'Pillow==9.0.0\nBeautiful_Soup4';
     const filePath = path.join(tmpDir, 'requirements.txt');
