@@ -9,7 +9,7 @@ export function parsePypi(filePath: string): RawDependency[] {
   const deps: RawDependency[] = [];
 
   for (const rawLine of lines) {
-    const line = rawLine.trim();
+    const line = rawLine.replace(/\s+#.*/, '').trim();
 
     // Skip comments and empty lines
     if (!line || line.startsWith('#') || line.startsWith('-r')) continue;

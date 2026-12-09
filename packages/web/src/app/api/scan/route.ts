@@ -34,7 +34,7 @@ function parseNpm(content: string): RawDependency[] {
 function parsePypi(content: string): RawDependency[] {
   const deps: RawDependency[] = [];
   for (const rawLine of content.split('\n')) {
-    const line = rawLine.trim();
+    const line = rawLine.replace(/\s+#.*/, '').trim();
     if (!line || line.startsWith('#') || line.startsWith('-r')) continue;
     const withoutMarker = line.split(';')[0].trim();
     const match = withoutMarker.match(/^([A-Za-z0-9_\-\.]+)([>=<!~^]+.*)? *$/);
