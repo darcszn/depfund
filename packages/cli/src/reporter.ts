@@ -12,7 +12,7 @@ async function getChalk() {
   return _chalk;
 }
 
-let _Table: (typeof import('cli-table3'))['default'] | null = null;
+let _Table: typeof import('cli-table3') | null = null;
 async function getTable() {
   if (!_Table) {
     const m = await import('cli-table3');
